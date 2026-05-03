@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Getowt — Get Going</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,200;0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FFD000;--y2:#FFA800;--w:#ffffff;--b:#000000;--g1:#0a0a0a;--g2:#111111;--g3:#1a1a1a;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--b);font-family:'DM Sans',sans-serif;cursor:none;color:var(--w);overflow-x:hidden;}
+#cd,#cr{position:fixed;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);border-radius:50%;}
+#cd{width:7px;height:7px;background:var(--y);}
+#cr{width:32px;height:32px;border:1.5px solid rgba(255,208,0,.5);transition:left .1s ease-out,top .1s ease-out;}
+
+/* HERO */
+#hero{position:relative;width:100vw;height:100vh;overflow:hidden;}
+#grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:100%;height:100%;gap:3px;background:#000;}
+.cell{position:relative;overflow:hidden;background:#0a0a0a;}
+.cell video{width:100%;height:100%;object-fit:cover;display:block;opacity:.45;transition:transform .7s ease,opacity .4s;}
+.cell:hover video{transform:scale(1.04);opacity:.65;}
+.cell::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.6) 0%,rgba(0,0,0,.2) 40%,rgba(0,0,0,.75) 100%);z-index:2;pointer-events:none;}
+#gray-mask{position:absolute;inset:0;background:white;mix-blend-mode:saturation;pointer-events:none;z-index:6;will-change:clip-path;}
+#speed-cv{position:absolute;inset:0;pointer-events:none;z-index:7;}
+#car-wrap{position:absolute;bottom:16px;left:0;z-index:8;pointer-events:none;will-change:transform;}
+#car-wrap svg{filter:drop-shadow(0 0 22px rgba(255,208,0,.8)) drop-shadow(0 2px 8px rgba(0,0,0,.9));}
+#brand{position:absolute;inset:0;z-index:20;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.b-logo img{width:62px;filter:drop-shadow(0 0 18px rgba(255,208,0,.6));display:block;margin:0 auto 14px;}
+.b-name{font-family:'Bebas Neue';font-size:clamp(60px,9vw,108px);letter-spacing:12px;color:#fff;line-height:1;text-shadow:0 0 60px rgba(0,0,0,.9);}
+.b-tag{font-size:clamp(11px,1.5vw,17px);font-weight:200;letter-spacing:10px;margin-top:8px;text-transform:uppercase;}
+.b-tag .y{color:var(--y);}.b-tag .w{color:rgba(255,255,255,.6);}
+.corner{position:absolute;width:22px;height:22px;border-color:rgba(255,208,0,.3);border-style:solid;z-index:22;pointer-events:none;}
+.corner.tl{top:20px;left:20px;border-width:1.5px 0 0 1.5px;}
+.corner.tr{top:20px;right:20px;border-width:1.5px 1.5px 0 0;}
+.corner.bl{bottom:20px;left:20px;border-width:0 0 1.5px 1.5px;}
+.corner.br{bottom:20px;right:20px;border-width:0 1.5px 1.5px 0;}
+#pb{position:absolute;bottom:0;left:0;height:2px;background:var(--y);z-index:25;box-shadow:0 0 10px var(--y);}
+.scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:22;text-align:center;pointer-events:none;}
+.scroll-hint p{font-size:9px;letter-spacing:5px;color:rgba(255,255,255,.3);text-transform:uppercase;margin-bottom:8px;}
+.chevron{width:16px;height:16px;border-right:1.5px solid rgba(255,208,0,.5);border-bottom:1.5px solid rgba(255,208,0,.5);transform:rotate(45deg);margin:0 auto;animation:bob 1.5s ease infinite;}
+@keyframes bob{0%,100%{transform:rotate(45deg) translateY(0);opacity:.4;}50%{transform:rotate(45deg) translateY(5px);opacity:1;}}
+
+/* STRIP */
+.strip{background:var(--y);padding:18px 40px;display:flex;align-items:center;justify-content:center;gap:36px;overflow:hidden;flex-wrap:wrap;}
+.strip-text{font-family:'Bebas Neue';font-size:clamp(16px,2.2vw,26px);letter-spacing:5px;color:#000;white-space:nowrap;}
+.strip-dot{width:5px;height:5px;background:#000;border-radius:50%;opacity:.35;flex-shrink:0;}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(48px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1);}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+/* COMMON */
+.sec{padding:100px 60px;}
+.sec-label{font-size:10px;letter-spacing:6px;text-transform:uppercase;color:var(--y);margin-bottom:14px;}
+.sec-title{font-family:'Bebas Neue';font-size:clamp(36px,5vw,70px);letter-spacing:5px;line-height:1.05;color:var(--w);}
+.sec-title span{color:var(--y);}
+.sec-body{font-size:14px;font-weight:300;color:rgba(255,255,255,.45);line-height:1.85;max-width:480px;margin-top:14px;}
+
+/* FEATURES */
+#features{background:var(--g1);padding:80px 0 0;}
+.feat-header{text-align:center;padding:0 60px;margin-bottom:60px;}
+.feat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;}
+.feat-card{position:relative;overflow:hidden;min-height:500px;background:var(--g2);cursor:none;}
+.feat-card .bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .7s ease,filter .5s;filter:brightness(.3) saturate(.7);}
+.feat-card:hover .bg{transform:scale(1.06);filter:brightness(.48) saturate(1.1);}
+.feat-card::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.96) 0%,rgba(0,0,0,.3) 55%,transparent 100%);z-index:1;}
+.feat-num{position:absolute;top:24px;right:28px;z-index:3;font-family:'Bebas Neue';font-size:90px;line-height:1;color:rgba(255,208,0,.06);pointer-events:none;}
+.feat-body{position:absolute;bottom:0;left:0;right:0;padding:36px;z-index:2;}
+.feat-icon{width:46px;height:46px;border-radius:10px;background:rgba(255,208,0,.1);border:1px solid rgba(255,208,0,.22);display:flex;align-items:center;justify-content:center;margin-bottom:16px;font-size:20px;}
+.feat-tag{font-size:9px;letter-spacing:5px;text-transform:uppercase;color:var(--y);margin-bottom:9px;}
+.feat-title{font-family:'Bebas Neue';font-size:clamp(26px,3vw,42px);letter-spacing:3px;color:#fff;line-height:1.1;margin-bottom:10px;}
+.feat-desc{font-size:12.5px;font-weight:300;color:rgba(255,255,255,.48);line-height:1.78;margin-bottom:18px;max-width:340px;}
+.feat-pills{display:flex;flex-wrap:wrap;gap:7px;}
+.pill{padding:4px 11px;border:1px solid rgba(255,208,0,.22);border-radius:2px;font-size:9.5px;letter-spacing:2px;color:rgba(255,208,0,.65);text-transform:uppercase;}
+.feat-cta{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--y);opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;}
+.feat-card:hover .feat-cta{opacity:1;transform:translateY(0);}
+
+/* HOW */
+#how{background:var(--b);padding:100px 60px;}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:60px;border:1px solid rgba(255,255,255,.04);}
+.how-step{padding:48px 36px;border-right:1px solid rgba(255,255,255,.04);position:relative;overflow:hidden;}
+.how-step:last-child{border-right:none;}
+.how-num{font-family:'Bebas Neue';font-size:96px;color:rgba(255,208,0,.05);line-height:1;margin-bottom:-16px;}
+.how-icon{font-size:30px;margin-bottom:16px;}
+.how-htitle{font-family:'Bebas Neue';font-size:26px;letter-spacing:3px;color:#fff;margin-bottom:10px;}
+.how-hbody{font-size:13px;font-weight:300;color:rgba(255,255,255,.42);line-height:1.82;}
+.how-step::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--y),transparent);transform:scaleX(0);transform-origin:left;transition:transform .7s ease;}
+.how-step.in::before{transform:scaleX(1);}
+
+/* AI PLANNER */
+#ai-planner{background:var(--g1);padding:100px 60px;}
+.ai-wrap{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.ai-badge{display:inline-flex;align-items:center;gap:10px;background:rgba(255,208,0,.08);border:1px solid rgba(255,208,0,.2);padding:7px 16px;border-radius:4px;margin-bottom:24px;font-size:10px;letter-spacing:4px;color:var(--y);text-transform:uppercase;}
+.ai-badge span{width:7px;height:7px;background:var(--y);border-radius:50%;animation:pulse 1.5s ease infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.65);}}
+.ai-features{display:flex;flex-direction:column;gap:16px;margin-top:32px;}
+.ai-feat-row{display:flex;align-items:flex-start;gap:14px;}
+.ai-feat-icon{width:36px;height:36px;border-radius:50%;background:rgba(255,208,0,.1);border:1px solid rgba(255,208,0,.2);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;margin-top:2px;}
+.ai-feat-text strong{display:block;font-size:13px;font-weight:600;color:#fff;margin-bottom:3px;}
+.ai-feat-text span{font-size:12px;font-weight:300;color:rgba(255,255,255,.38);}
+.ai-mockup{background:var(--g2);border-radius:8px;border:1px solid rgba(255,255,255,.07);overflow:hidden;}
+.ai-topbar{background:var(--g3);padding:13px 18px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(255,255,255,.05);}
+.dots{display:flex;gap:5px;}
+.dots span{width:9px;height:9px;border-radius:50%;}
+.dots span:nth-child(1){background:#ff5f57;}
+.dots span:nth-child(2){background:#ffbd2e;}
+.dots span:nth-child(3){background:#28c940;}
+.ai-label{font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.28);margin-left:auto;}
+.ai-msgs{padding:22px 18px;display:flex;flex-direction:column;gap:13px;}
+.msg{max-width:82%;padding:11px 15px;border-radius:6px;font-size:12.5px;line-height:1.62;font-weight:300;}
+.msg.user{background:rgba(255,208,0,.09);border:1px solid rgba(255,208,0,.15);color:rgba(255,255,255,.78);align-self:flex-end;}
+.msg.ai{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.6);align-self:flex-start;}
+.msg.ai strong{color:var(--y);font-weight:600;}
+.ai-inp{padding:13px 18px;border-top:1px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:10px;}
+.ai-inp-box{flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:4px;padding:9px 13px;font-size:11.5px;color:rgba(255,255,255,.3);font-family:'DM Sans';}
+.ai-send{width:34px;height:34px;background:var(--y);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* MAP */
+#map-sec{background:var(--b);padding:100px 60px;}
+.map-header{text-align:center;margin-bottom:56px;}
+.map-header .sec-body{margin:14px auto 0;text-align:center;}
+.map-container{position:relative;width:100%;max-width:960px;margin:0 auto;}
+.map-pin{opacity:0;transform:translateY(16px) scale(.5);transition:opacity .5s ease,transform .5s cubic-bezier(.34,1.56,.64,1);}
+.map-pin.pop{opacity:1;transform:translateY(0) scale(1);}
+
+/* REWARDS */
+#rewards{background:var(--g1);padding:100px 60px;}
+.rew-wrap{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.big-pts{font-family:'Bebas Neue';font-size:72px;color:var(--y);letter-spacing:4px;line-height:1;margin-top:24px;}
+.rew-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.rew-card{background:var(--g2);border:1px solid rgba(255,255,255,.06);border-radius:4px;padding:26px 22px;transition:border-color .3s,transform .3s;}
+.rew-card:hover{border-color:rgba(255,208,0,.3);transform:translateY(-4px);}
+.rew-icon{font-size:26px;margin-bottom:12px;}
+.rew-pts{font-family:'Bebas Neue';font-size:36px;color:var(--y);letter-spacing:3px;line-height:1;}
+.rew-name{font-size:10px;letter-spacing:3px;color:rgba(255,255,255,.38);text-transform:uppercase;margin-top:3px;}
+.rew-desc{font-size:11.5px;font-weight:300;color:rgba(255,255,255,.32);margin-top:9px;line-height:1.65;}
+
+/* SOCIAL */
+#social-strip{background:var(--b);padding:100px 60px;}
+.soc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:50px;}
+.soc-card{border:1px solid rgba(255,255,255,.06);border-radius:4px;padding:26px;transition:border-color .3s,background .3s;}
+.soc-card:hover{border-color:rgba(255,208,0,.22);background:rgba(255,208,0,.02);}
+.soc-av{width:38px;height:38px;border-radius:50%;background:rgba(255,208,0,.12);border:1px solid rgba(255,208,0,.28);display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:12px;}
+.soc-name{font-size:13px;font-weight:600;color:#fff;margin-bottom:2px;}
+.soc-handle{font-size:10.5px;color:rgba(255,208,0,.45);letter-spacing:1px;margin-bottom:13px;}
+.soc-text{font-size:12px;font-weight:300;color:rgba(255,255,255,.42);line-height:1.72;}
+.soc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:13px;}
+.soc-tags span{font-size:10px;color:var(--y);opacity:.55;}
+
+/* CTA */
+#cta{background:var(--y);padding:100px 60px;text-align:center;position:relative;overflow:hidden;}
+#cta::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.18) 0%,transparent 70%);pointer-events:none;}
+.cta-img img{width:52px;margin-bottom:18px;filter:brightness(0);}
+.cta-ttl{font-family:'Bebas Neue';font-size:clamp(46px,8vw,94px);letter-spacing:8px;color:#000;line-height:1;}
+.cta-sub{font-size:15px;font-weight:300;color:rgba(0,0,0,.52);margin-top:12px;letter-spacing:2px;}
+.cta-btns{display:flex;gap:14px;justify-content:center;margin-top:38px;flex-wrap:wrap;}
+.cta-btn{padding:15px 34px;font-size:11px;letter-spacing:4px;text-transform:uppercase;border-radius:3px;cursor:none;font-family:'DM Sans';font-weight:700;transition:transform .2s,box-shadow .2s;}
+.cta-btn.dark{background:#000;color:#FFD000;border:none;}
+.cta-btn.dark:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.45);}
+.cta-btn.out{background:transparent;color:#000;border:2px solid rgba(0,0,0,.35);}
+.cta-btn.out:hover{background:rgba(0,0,0,.07);}
+
+/* FOOTER */
+footer{background:#050505;border-top:1px solid rgba(255,208,0,.07);padding:38px 60px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;}
+.flogo{display:flex;align-items:center;gap:11px;}
+.flogo img{width:28px;opacity:.65;}
+.flogo span{font-family:'Bebas Neue';font-size:22px;letter-spacing:5px;color:rgba(255,255,255,.38);}
+.flinks{display:flex;gap:26px;}
+.flinks a{font-size:10.5px;letter-spacing:3px;color:rgba(255,255,255,.22);text-transform:uppercase;text-decoration:none;transition:color .2s;}
+.flinks a:hover{color:var(--y);}
+.fcopy{font-size:10px;color:rgba(255,255,255,.14);letter-spacing:2px;}
+
+@media(max-width:860px){
+  .feat-grid,.ai-wrap,.rew-wrap,.how-grid,.soc-grid{grid-template-columns:1fr;}
+  .how-step{border-right:none;border-bottom:1px solid rgba(255,255,255,.04);}
+  .sec,#how,#ai-planner,#rewards,#social-strip,#map-sec,#cta,footer{padding-left:24px;padding-right:24px;}
+  #features{padding:60px 0 0;}
+  .feat-header{padding:0 24px;}
+}
+</style>
+</head>
+<body>
+
+<div id="cd"></div>
+<div id="cr"></div>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="corner tl"></div><div class="corner tr"></div>
+  <div class="corner bl"></div><div class="corner br"></div>
+  <main id="grid">
+    <div class="cell"><video muted loop playsinline preload="none" src="https://www.shutterstock.com/shutterstock/videos/3988917605/preview/stock-footage-mumbai-india-th-october-compact-high-speed-shot-of-an-indian-family-discussing-over.mp4"></video></div>
+    <div class="cell"><video muted loop playsinline preload="none" src="https://www.shutterstock.com/shutterstock/videos/3793996571/preview/stock-footage-happy-indian-family-enjoy-healthy-summer-breakfast-food-together-outdoor-parents-grandparents-with.mp4"></video></div>
+    <div class="cell"><video muted loop playsinline preload="none" src="https://www.shutterstock.com/shutterstock/videos/4032813337/preview/stock-footage-indian-happy-joint-family-group-man-woman-with-girl-child-talk-speak-share-gossip-sitting-on-chair.mp4"></video></div>
+    <div class="cell"><video muted loop playsinline preload="none" src="https://www.shutterstock.com/shutterstock/videos/1074529958/preview/stock-footage-close-up-happy-african-american-wearing-eyeglasses-chatting-online-with-application-on-smartphone.mp4"></video></div>
+  </main>
+  <div id="gray-mask"></div>
+  <canvas id="speed-cv"></canvas>
+  <div id="car-wrap">
+    <svg width="148" height="58" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="75" rx="78" ry="5" fill="rgba(0,0,0,.4)"/>
+      <path d="M12 58 L28 32 Q45 14 85 12 L130 10 Q162 10 176 30 L192 58 Z" fill="#FFD000"/>
+      <path d="M62 30 L72 14 Q96 8 128 12 L148 30 Z" fill="rgba(0,0,0,.62)"/>
+      <path d="M74 26 L80 16 Q100 11 120 14 L135 26 Z" fill="rgba(255,255,255,.06)"/>
+      <line x1="90" y1="13" x2="90" y2="57" stroke="rgba(0,0,0,.15)" stroke-width="1.5"/>
+      <path d="M17 30 L10 28 L10 32 L17 34 Z" fill="#e6bc00"/>
+      <circle cx="47" cy="61" r="16" fill="#161616" stroke="#444" stroke-width="1.5"/>
+      <circle cx="47" cy="61" r="9" fill="#222" stroke="#555" stroke-width="1"/>
+      <circle cx="47" cy="61" r="3.5" fill="#FFD000"/>
+      <circle cx="158" cy="61" r="16" fill="#161616" stroke="#444" stroke-width="1.5"/>
+      <circle cx="158" cy="61" r="9" fill="#222" stroke="#555" stroke-width="1"/>
+      <circle cx="158" cy="61" r="3.5" fill="#FFD000"/>
+      <path d="M187 42 Q194 44 192 50 L185 50 Z" fill="white" opacity=".9"/>
+      <ellipse cx="189" cy="46" rx="8" ry="6" fill="white" opacity=".07"/>
+      <rect x="13" y="38" width="7" height="9" rx="2.5" fill="#ff2200" opacity=".85"/>
+    </svg>
+  </div>
+  <div id="brand">
+    <div class="b-logo"><img src="https://getowt.in/assets/getowtLogoWithoutText-EeFDCSx8.png" alt="Getowt"></div>
+    <div class="b-name">Getowt</div>
+    <div class="b-tag"><span class="w">Get &nbsp;</span><span class="y">Going</span></div>
+  </div>
+  <div class="scroll-hint"><p>Scroll</p><div class="chevron"></div></div>
+  <div id="pb"></div>
+</section>
+
+<!-- STRIP -->
+<div class="strip">
+  <div class="strip-text">Shop Outside</div><div class="strip-dot"></div>
+  <div class="strip-text">Dine Together</div><div class="strip-dot"></div>
+  <div class="strip-text">Get Entertained</div><div class="strip-dot"></div>
+  <div class="strip-text">Connect &amp; Belong</div><div class="strip-dot"></div>
+  <div class="strip-text">Earn Every Rupee</div><div class="strip-dot"></div>
+  <div class="strip-text">One Family. One App.</div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="feat-header reveal">
+    <div class="sec-label">What We Offer</div>
+    <div class="sec-title">Four Ways to <span>Live More</span></div>
+  </div>
+  <div class="feat-grid">
+    <div class="feat-card reveal">
+      <div class="bg" style="background-image:url('https://images.unsplash.com/photo-1483985988355-763728e1935b?w=900&q=80');"></div>
+      <div class="feat-num">01</div>
+      <div class="feat-body">
+        <div class="feat-icon">🛍️</div>
+        <div class="feat-tag">Shop Outside</div>
+        <div class="feat-title">Retail Reimagined.<br>Outside.</div>
+        <div class="feat-desc">Discover curated local boutiques, brand outlets and pop-up markets near you. Book a slot, skip crowds, earn points on every purchase — and make a whole day of it.</div>
+        <div class="feat-pills"><div class="pill">Brand Stores</div><div class="pill">Local Markets</div><div class="pill">Slot Booking</div><div class="pill">Earn Points</div></div>
+        <div class="feat-cta">Explore Shops →</div>
+      </div>
+    </div>
+    <div class="feat-card reveal" style="transition-delay:.1s;">
+      <div class="bg" style="background-image:url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900&q=80');"></div>
+      <div class="feat-num">02</div>
+      <div class="feat-body">
+        <div class="feat-icon">🍽️</div>
+        <div class="feat-tag">Family Dining</div>
+        <div class="feat-title">Book a Table.<br>Make a Memory.</div>
+        <div class="feat-desc">Reserve the best restaurants for family dinners, anniversaries and celebrations. Get curated family menus, kid-friendly seating and loyalty rewards on every meal.</div>
+        <div class="feat-pills"><div class="pill">Table Booking</div><div class="pill">Family Menus</div><div class="pill">Fine Dining</div><div class="pill">Loyalty Points</div></div>
+        <div class="feat-cta">Find Restaurants →</div>
+      </div>
+    </div>
+    <div class="feat-card reveal" style="transition-delay:.2s;">
+      <div class="bg" style="background-image:url('https://images.unsplash.com/photo-1513151233558-d860c5398176?w=900&q=80');background-position:center 60%;"></div>
+      <div class="feat-num">03</div>
+      <div class="feat-body">
+        <div class="feat-icon">🎡</div>
+        <div class="feat-tag">Entertainment</div>
+        <div class="feat-title">Thrills. Events.<br>Luxury Days Out.</div>
+        <div class="feat-desc">Amusement parks, live concerts, escape rooms, spas and resort day-passes. Build a full luxury day for the whole family — AI picks the best sequence, timing and deals.</div>
+        <div class="feat-pills"><div class="pill">Amusement Parks</div><div class="pill">Live Events</div><div class="pill">Day Resorts</div><div class="pill">AI Itinerary</div></div>
+        <div class="feat-cta">See Experiences →</div>
+      </div>
+    </div>
+    <div class="feat-card reveal" style="transition-delay:.3s;">
+      <div class="bg" style="background-image:url('https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=900&q=80');"></div>
+      <div class="feat-num">04</div>
+      <div class="feat-body">
+        <div class="feat-icon">💬</div>
+        <div class="feat-tag">Social Hub</div>
+        <div class="feat-title">Meet People.<br>Plan Together.</div>
+        <div class="feat-desc">Your city's most active family community. Share reviews, find hidden gems, discover travel buddies, co-plan outings. Think Reddit meets TripAdvisor — built for Indian families.</div>
+        <div class="feat-pills"><div class="pill">Community</div><div class="pill">Reviews</div><div class="pill">Group Plans</div><div class="pill">City Threads</div></div>
+        <div class="feat-cta">Join Community →</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="reveal"><div class="sec-label">Simple as 1-2-3</div><div class="sec-title">How <span>Getowt</span> Works</div></div>
+  <div class="how-grid">
+    <div class="how-step reveal"><div class="how-num">01</div><div class="how-icon">📍</div><div class="how-htitle">Tell Us Your Vibe</div><div class="how-hbody">Choose Shop, Dine, Entertain or Connect. Pick your city, date and who's coming — family, couple, friends or solo. Takes 30 seconds.</div></div>
+    <div class="how-step reveal" style="transition-delay:.12s;"><div class="how-num">02</div><div class="how-icon">🤖</div><div class="how-htitle">AI Builds Your Day</div><div class="how-hbody">Our AI stitches together the perfect full-day plan — morning brunch → afternoon shopping → evening entertainment — all pre-booked, timed and budget-optimised.</div></div>
+    <div class="how-step reveal" style="transition-delay:.24s;"><div class="how-num">03</div><div class="how-icon">⭐</div><div class="how-htitle">Go Out. Earn. Repeat.</div><div class="how-hbody">Book, show up, live. Every rupee spent earns Getowt Points redeemable on hotels, dining, shopping and entertainment — forever.</div></div>
+  </div>
+</section>
+
+<!-- AI PLANNER -->
+<section id="ai-planner" class="sec">
+  <div class="ai-wrap">
+    <div class="reveal">
+      <div class="ai-badge"><span></span> AI-Powered Planner</div>
+      <div class="sec-label">Smart Day Planning</div>
+      <div class="sec-title">Your Perfect Day,<br><span>Designed by AI</span></div>
+      <div class="sec-body">Tell Getowt AI what you're in the mood for. It builds a seamless day — hotel check-in, spa morning, family lunch, shopping spree, park, dinner — all pre-booked and budget-smart.</div>
+      <div class="ai-features">
+        <div class="ai-feat-row reveal"><div class="ai-feat-icon">⏱️</div><div class="ai-feat-text"><strong>Saves 2–3 Hours of Planning</strong><span>No more 12 browser tabs for a Sunday outing</span></div></div>
+        <div class="ai-feat-row reveal" style="transition-delay:.1s;"><div class="ai-feat-icon">💰</div><div class="ai-feat-text"><strong>Budget-Smart Bundles</strong><span>AI negotiates the best combo deals across all partners</span></div></div>
+        <div class="ai-feat-row reveal" style="transition-delay:.2s;"><div class="ai-feat-icon">👨‍👩‍👧</div><div class="ai-feat-text"><strong>Built for Indian Families</strong><span>Veg options, kid-friendly venues, elderly access — all considered</span></div></div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay:.18s;">
+      <div class="ai-mockup">
+        <div class="ai-topbar"><div class="dots"><span></span><span></span><span></span></div><div class="ai-label">Getowt AI · Sunday Planner</div></div>
+        <div class="ai-msgs">
+          <div class="msg user">Plan a luxury Sunday for 4 in Pune — 2 adults, 2 kids. Budget ₹8,000.</div>
+          <div class="msg ai">Here's your <strong>Getowt Sunday Plan 🌟</strong><br><br><strong>9:30 AM</strong> — Brunch at <strong>The Flour Works</strong> (kids menu ✓)<br><strong>12:00 PM</strong> — Phoenix Mall with ₹500 Getowt credits applied<br><strong>3:00 PM</strong> — Imagica Water Park, family of 4 (18% off)<br><strong>7:30 PM</strong> — Dinner at <strong>Mainland China</strong>, rooftop reserved<br><br>Total: <strong>₹7,640</strong> · You earn <strong>1,200 pts</strong> 🏆</div>
+          <div class="msg user">Swap mall for an outdoor market?</div>
+          <div class="msg ai">Done! Switching to <strong>FC Road + Chitale Bandhu</strong> snack stop. Budget saved: <strong>₹420</strong>. Itinerary updated ✓</div>
+        </div>
+        <div class="ai-inp"><div class="ai-inp-box">Ask Getowt AI anything...</div><div class="ai-send"><svg viewBox="0 0 14 14" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round"><path d="M1 7h12M8 2l5 5-5 5"/></svg></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP JOURNEY -->
+<section id="map-sec">
+  <div class="map-header reveal">
+    <div class="sec-label">Your City. Your Journey.</div>
+    <div class="sec-title">Every Stop Is an <span>Experience</span></div>
+    <div class="sec-body">Getowt maps your entire day — from first coffee to last dessert. Watch your family's perfect day come alive across the city as you scroll.</div>
+  </div>
+  <div class="map-container reveal" style="transition-delay:.15s;">
+    <svg id="road-map" viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg">
+      <rect width="960" height="520" fill="#0a0a0a" rx="8"/>
+      <g stroke="rgba(255,255,255,.025)" stroke-width="1">
+        <line x1="0" y1="130" x2="960" y2="130"/><line x1="0" y1="260" x2="960" y2="260"/><line x1="0" y1="390" x2="960" y2="390"/>
+        <line x1="192" y1="0" x2="192" y2="520"/><line x1="384" y1="0" x2="384" y2="520"/><line x1="576" y1="0" x2="576" y2="520"/><line x1="768" y1="0" x2="768" y2="520"/>
+      </g>
+      <!-- Road surface -->
+      <path d="M 60 260 Q 150 260 192 200 Q 230 140 300 140 Q 380 140 384 200 Q 388 260 450 260 Q 530 260 576 180 Q 620 100 700 100 Q 790 100 820 180 Q 850 260 900 260" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="28" stroke-linecap="round"/>
+      <!-- Road dashes -->
+      <path d="M 60 260 Q 150 260 192 200 Q 230 140 300 140 Q 380 140 384 200 Q 388 260 450 260 Q 530 260 576 180 Q 620 100 700 100 Q 790 100 820 180 Q 850 260 900 260" fill="none" stroke="rgba(255,208,0,.13)" stroke-width="1.5" stroke-dasharray="12 16" stroke-linecap="round"/>
+      <!-- Completed path (gets drawn via clip) -->
+      <path id="done-road" d="M 60 260 Q 150 260 192 200 Q 230 140 300 140 Q 380 140 384 200 Q 388 260 450 260 Q 530 260 576 180 Q 620 100 700 100 Q 790 100 820 180 Q 850 260 900 260" fill="none" stroke="rgba(255,208,0,.4)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1000" stroke-dashoffset="1000" style="transition:stroke-dashoffset .1s linear;"/>
+
+      <!-- HOME pin -->
+      <g class="map-pin" id="pin-home">
+        <circle cx="60" cy="260" r="20" fill="rgba(255,208,0,.13)" stroke="rgba(255,208,0,.45)" stroke-width="1.5"/>
+        <text x="60" y="256" text-anchor="middle" font-family="sans-serif" font-size="15">🏠</text>
+        <rect x="18" y="285" width="84" height="28" rx="4" fill="rgba(0,0,0,.75)" stroke="rgba(255,208,0,.25)" stroke-width="1"/>
+        <text x="60" y="298" text-anchor="middle" font-family="'Bebas Neue',sans-serif" fill="#fff" font-size="12" letter-spacing="2">HOME</text>
+        <text x="60" y="308" text-anchor="middle" font-family="sans-serif" fill="rgba(255,208,0,.6)" font-size="8" letter-spacing="1">START HERE</text>
+      </g>
+      <!-- DINE pin -->
+      <g class="map-pin" id="pin-dine">
+        <circle cx="300" cy="140" r="22" fill="rgba(255,100,50,.13)" stroke="rgba(255,120,60,.5)" stroke-width="1.5"/>
+        <text x="300" y="136" text-anchor="middle" font-family="sans-serif" font-size="17">🍽️</text>
+        <rect x="228" y="103" width="144" height="30" rx="4" fill="rgba(0,0,0,.8)" stroke="rgba(255,120,60,.3)" stroke-width="1"/>
+        <text x="300" y="116" text-anchor="middle" font-family="'Bebas Neue',sans-serif" fill="#fff" font-size="12" letter-spacing="2">FAMILY BRUNCH</text>
+        <text x="300" y="127" text-anchor="middle" font-family="sans-serif" fill="rgba(255,120,60,.8)" font-size="8" letter-spacing="1">DINING · 9:30 AM</text>
+      </g>
+      <!-- SHOP pin -->
+      <g class="map-pin" id="pin-shop">
+        <circle cx="450" cy="260" r="22" fill="rgba(255,208,0,.13)" stroke="rgba(255,208,0,.5)" stroke-width="1.5"/>
+        <text x="450" y="256" text-anchor="middle" font-family="sans-serif" font-size="17">🛍️</text>
+        <rect x="376" y="223" width="148" height="30" rx="4" fill="rgba(0,0,0,.8)" stroke="rgba(255,208,0,.3)" stroke-width="1"/>
+        <text x="450" y="236" text-anchor="middle" font-family="'Bebas Neue',sans-serif" fill="#fff" font-size="12" letter-spacing="2">SHOPPING ZONE</text>
+        <text x="450" y="247" text-anchor="middle" font-family="sans-serif" fill="rgba(255,208,0,.7)" font-size="8" letter-spacing="1">SHOP · 12:00 PM</text>
+      </g>
+      <!-- FUN pin -->
+      <g class="map-pin" id="pin-fun">
+        <circle cx="700" cy="100" r="22" fill="rgba(80,180,255,.12)" stroke="rgba(100,200,255,.45)" stroke-width="1.5"/>
+        <text x="700" y="96" text-anchor="middle" font-family="sans-serif" font-size="17">🎡</text>
+        <rect x="628" y="130" width="144" height="30" rx="4" fill="rgba(0,0,0,.8)" stroke="rgba(100,200,255,.28)" stroke-width="1"/>
+        <text x="700" y="143" text-anchor="middle" font-family="'Bebas Neue',sans-serif" fill="#fff" font-size="12" letter-spacing="2">AMUSEMENT PARK</text>
+        <text x="700" y="154" text-anchor="middle" font-family="sans-serif" fill="rgba(100,200,255,.7)" font-size="8" letter-spacing="1">ENTERTAINMENT · 3:00 PM</text>
+      </g>
+      <!-- DINNER pin -->
+      <g class="map-pin" id="pin-dinner">
+        <circle cx="900" cy="260" r="22" fill="rgba(180,110,255,.13)" stroke="rgba(180,120,255,.45)" stroke-width="1.5"/>
+        <text x="900" y="256" text-anchor="middle" font-family="sans-serif" font-size="17">🌙</text>
+        <rect x="826" y="223" width="148" height="30" rx="4" fill="rgba(0,0,0,.8)" stroke="rgba(180,120,255,.28)" stroke-width="1"/>
+        <text x="900" y="236" text-anchor="middle" font-family="'Bebas Neue',sans-serif" fill="#fff" font-size="11" letter-spacing="2">ROOFTOP DINNER</text>
+        <text x="900" y="247" text-anchor="middle" font-family="sans-serif" fill="rgba(180,120,255,.7)" font-size="8" letter-spacing="1">DINE · 7:30 PM</text>
+      </g>
+      <!-- Reward badge -->
+      <g class="map-pin" id="pin-rew">
+        <rect x="370" y="418" width="220" height="62" rx="6" fill="rgba(255,208,0,.07)" stroke="rgba(255,208,0,.22)" stroke-width="1"/>
+        <text x="480" y="444" text-anchor="middle" font-family="'Bebas Neue',sans-serif" fill="#FFD000" font-size="18" letter-spacing="4">1,200 PTS EARNED</text>
+        <text x="480" y="464" text-anchor="middle" font-family="sans-serif" fill="rgba(255,255,255,.3)" font-size="9" letter-spacing="2">TODAY'S GETOWT REWARDS</text>
+      </g>
+      <!-- Map car -->
+      <g id="road-car">
+        <rect x="-18" y="-7" width="36" height="14" rx="4" fill="#FFD000"/>
+        <rect x="-9" y="-12" width="22" height="9" rx="3" fill="rgba(0,0,0,.6)"/>
+        <circle cx="-10" cy="7" r="4.5" fill="#111"/><circle cx="10" cy="7" r="4.5" fill="#111"/>
+        <rect x="16" y="-3" width="5" height="7" rx="1" fill="white" opacity=".9"/>
+        <rect x="-21" y="-2" width="4" height="5" rx="1" fill="#ff3300" opacity=".8"/>
+        <ellipse cx="19" cy="0" rx="7" ry="4" fill="rgba(255,255,255,.07)"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- REWARDS -->
+<section id="rewards" class="sec">
+  <div class="rew-wrap">
+    <div class="reveal">
+      <div class="sec-label">Loyalty Program</div>
+      <div class="sec-title">Every Rupee.<br><span>Every Point.</span></div>
+      <div class="sec-body">Getowt Points never expire. Earn on every booking — shopping, dining, entertainment and hotels. Redeem against any future experience or gift them to someone.</div>
+      <div class="big-pts">10×</div>
+      <div style="font-size:13px;font-weight:300;color:rgba(255,255,255,.4);margin-top:6px;">Points on your first Getowt booking</div>
+    </div>
+    <div class="rew-grid reveal" style="transition-delay:.15s;">
+      <div class="rew-card"><div class="rew-icon">🛍️</div><div class="rew-pts">2 pts</div><div class="rew-name">per ₹100 Shopping</div><div class="rew-desc">Brand outlets and local market purchases count.</div></div>
+      <div class="rew-card"><div class="rew-icon">🍽️</div><div class="rew-pts">5 pts</div><div class="rew-name">per ₹100 Dining</div><div class="rew-desc">Restaurant table bookings earn double rate.</div></div>
+      <div class="rew-card"><div class="rew-icon">🎡</div><div class="rew-pts">8 pts</div><div class="rew-name">per ₹100 Entertainment</div><div class="rew-desc">Parks, events and resort passes earn the most.</div></div>
+      <div class="rew-card"><div class="rew-icon">🏨</div><div class="rew-pts">12 pts</div><div class="rew-name">per ₹100 Hotels</div><div class="rew-desc">Book a luxury stay and supercharge your points.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL HUB -->
+<section id="social-strip">
+  <div class="reveal"><div class="sec-label">Community Hub</div><div class="sec-title">Real People.<br><span>Real Outings.</span></div><div class="sec-body">Thousands of families sharing their Getowt stories, hidden gems and weekend plans. Upvote, comment, co-plan your next adventure.</div></div>
+  <div class="soc-grid">
+    <div class="soc-card reveal"><div class="soc-av">👨‍👩‍👧</div><div class="soc-name">Priya Sharma</div><div class="soc-handle">@priya.pune · 2h ago</div><div class="soc-text">Getowt AI planned our entire anniversary — brunch, shopping, Imagica! Zero stress, total vibes. This app is actually magic. 🔥</div><div class="soc-tags"><span>#PuneOutings</span><span>#FamilyTime</span><span>#GetoutPlan</span></div></div>
+    <div class="soc-card reveal" style="transition-delay:.1s;"><div class="soc-av">🎯</div><div class="soc-name">Rohan Mehta</div><div class="soc-handle">@rohan.mumbai · 5h ago</div><div class="soc-text">That street market near Bandra is on Getowt now and you earn points! Got ₹200 off my next dinner booking just from one Sunday morning of shopping.</div><div class="soc-tags"><span>#MumbaiFinds</span><span>#GetoutRewards</span><span>#StreetShopping</span></div></div>
+    <div class="soc-card reveal" style="transition-delay:.2s;"><div class="soc-av">🌟</div><div class="soc-name">Ananya Krishnan</div><div class="soc-handle">@ananya.blr · 1d ago</div><div class="soc-text">Anyone in Bangalore want to split a Wonderla + dinner bundle this weekend? Getowt group booking discount is live 👇 DM me!</div><div class="soc-tags"><span>#BangaloreKids</span><span>#GroupGetout</span><span>#Wonderla</span></div></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-img"><img src="https://getowt.in/assets/getowtLogoWithoutText-EeFDCSx8.png" alt="Getowt"></div>
+  <div class="cta-ttl">Stop Planning.<br>Start Going.</div>
+  <div class="cta-sub">Your next perfect family day is one tap away.</div>
+  <div class="cta-btns">
+    <button class="cta-btn dark">Download for iOS</button>
+    <button class="cta-btn dark">Download for Android</button>
+    <button class="cta-btn out">Explore Web App</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="flogo"><img src="https://getowt.in/assets/getowtLogoWithoutText-EeFDCSx8.png" alt=""><span>Getowt</span></div>
+  <div class="flinks"><a href="#">Shop</a><a href="#">Dine</a><a href="#">Entertain</a><a href="#">Community</a><a href="#">Rewards</a></div>
+  <div class="fcopy">© 2025 Getowt · Get Going</div>
+</footer>
+
+<script>
+// CURSOR
+const cd=document.getElementById('cd'),cr=document.getElementById('cr');
+document.addEventListener('mousemove',e=>{cd.style.left=e.clientX+'px';cd.style.top=e.clientY+'px';cr.style.left=e.clientX+'px';cr.style.top=e.clientY+'px';});
+
+// HERO CAR + WIPE
+const hero=document.getElementById('hero'),carEl=document.getElementById('car-wrap'),gm=document.getElementById('gray-mask'),pb=document.getElementById('pb'),cv=document.getElementById('speed-cv'),ctx=cv.getContext('2d');
+function rsz(){cv.width=hero.offsetWidth;cv.height=hero.offsetHeight;}rsz();window.addEventListener('resize',rsz);
+const CAR_W=148,TRAVEL=5200,PAUSE=700;
+let pct=0,lastT=null,pausing=false,pStart=0;
+function lines(x,y){ctx.clearRect(0,0,cv.width,cv.height);for(let i=0;i<16;i++){const t=i/16,sy=(t-.5)*100,len=220*(1-Math.abs(t-.5)*1.7),a=Math.max(0,.03+(1-Math.abs(t-.5)*2)*.2);ctx.beginPath();ctx.moveTo(x,y+sy);ctx.lineTo(x-len,y+sy);ctx.strokeStyle=`rgba(255,208,0,${a})`;ctx.lineWidth=1+(1-Math.abs(t-.5)*2)*2.5;ctx.stroke();}}
+function tick(ts){
+  if(!lastT)lastT=ts;
+  if(pausing){if(ts-pStart>=PAUSE){pausing=false;pct=0;lastT=ts;gm.style.clipPath='polygon(0% 0%,100% 0%,100% 100%,0% 100%)';pb.style.width='0%';ctx.clearRect(0,0,cv.width,cv.height);}requestAnimationFrame(tick);return;}
+  const dt=ts-lastT;lastT=ts;pct+=dt/TRAVEL;if(pct>=1){pct=1;pausing=true;pStart=ts;}
+  const W=hero.offsetWidth,H=hero.offsetHeight,cx=-CAR_W+pct*(W+CAR_W+10);
+  carEl.style.transform=`translateX(${cx}px)`;
+  const fp=Math.max(0,Math.min(100,((cx+CAR_W)/W)*100));
+  gm.style.clipPath=`polygon(${fp}% 0%,100% 0%,100% 100%,${fp}% 100%)`;
+  pb.style.width=fp+'%';lines(cx,H-48);requestAnimationFrame(tick);
+}
+gm.style.clipPath='polygon(0% 0%,100% 0%,100% 100%,0% 100%)';requestAnimationFrame(tick);
+
+// HOVER PLAY
+document.querySelectorAll('.cell').forEach(cell=>{const v=cell.querySelector('video');cell.addEventListener('mouseenter',()=>v.play().catch(()=>{}));cell.addEventListener('mouseleave',()=>{v.pause();v.currentTime=0;});});
+
+// SCROLL REVEAL
+const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:0.1});
+document.querySelectorAll('.reveal,.how-step').forEach(el=>io.observe(el));
+
+// MAP SCROLL ANIMATION
+const mapSec=document.getElementById('map-sec'),roadCar=document.getElementById('road-car'),doneRoad=document.getElementById('done-road');
+const waypoints=[{x:60,y:260},{x:150,y:260},{x:192,y:200},{x:230,y:140},{x:300,y:140},{x:384,y:200},{x:388,y:260},{x:450,y:260},{x:530,y:260},{x:576,y:180},{x:620,y:100},{x:700,y:100},{x:790,y:100},{x:820,y:180},{x:860,y:220},{x:900,y:260}];
+const pinData=[['pin-home',0],['pin-dine',0.28],['pin-shop',0.5],['pin-fun',0.72],['pin-dinner',1.0],['pin-rew',1.05]];
+const popped=new Set();
+function lerp(a,b,t){return a+(b-a)*t;}
+function getPos(p){const tot=waypoints.length-1,seg=Math.min(p*tot,tot-.001),idx=Math.floor(seg),t=seg-idx,A=waypoints[idx],B=waypoints[Math.min(idx+1,tot)];return{x:lerp(A.x,B.x,t),y:lerp(A.y,B.y,t)};}
+function animMap(){
+  const rect=mapSec.getBoundingClientRect(),wh=window.innerHeight;
+  if(rect.top<wh&&rect.bottom>0){
+    const raw=1-(rect.top/wh);
+    const prog=Math.max(0,Math.min(1,raw*1.7-.2));
+    const pos=getPos(prog);
+    roadCar.setAttribute('transform',`translate(${pos.x},${pos.y})`);
+    // draw road trail
+    const totalLen=840;
+    doneRoad.style.strokeDashoffset=(totalLen*(1-prog)).toFixed(1);
+    pinData.forEach(([id,thresh])=>{if(prog>=thresh&&!popped.has(id)){popped.add(id);const el=document.getElementById(id);if(el)el.classList.add('pop');}});
+  }
+}
+window.addEventListener('scroll',animMap,{passive:true});animMap();
+</script>
+</body>
+</html>
